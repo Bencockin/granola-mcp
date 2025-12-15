@@ -1,8 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 from client import GranolaClient
-import json
 
-# Initialize Server
 mcp = FastMCP("Granola Notes")
 client = GranolaClient()
 
@@ -16,64 +14,66 @@ def parse_prosemirror(content_node):
     if node_type == "text":
         return content_node.get("text", "")
     
-    # Handle children
     if "content" in content_node:
         for child in content_node["content"]:
             text += parse_prosemirror(child)
             
-    # Basic formatting
     if node_type == "paragraph":
         text += "\n\n"
     elif node_type == "bulletList":
         text += "\n"
     elif node_type == "listItem":
         text = "- " + text + "\n"
+    elif node_type == "heading":
+        level = content_node.get("attrs", {}).get("level", 1)
+        text = "\n" + ("#" * level) + " " + text + "\n"
         
     return text
 
 @mcp.tool()
 def list_workspaces():
-    """List all Granola workspaces (organizations)"""
+    """List all Granola workspaces"""
     return client.list_workspaces()
 
 @mcp.tool()
 def list_folders():
     """List all folders/document lists"""
     raw_folders = client.list_folders()
-    # Simplify output for LLM
     return [{"id": f["id"], "name": f.get("title", f.get("name")), "doc_count": len(f.get("document_ids", []))} for f in raw_folders]
 
 @mcp.tool()
 def get_recent_notes(limit: int = 5):
-    """Get most recent notes/documents metadata"""
-    # Granola doesn't have a simple "recent" endpoint, 
-    # so we grab folders and look at the first few docs of the first folder
-    # This is a basic implementation
-    folders = client.list_folders()
-    if not folders: return "No folders found."
+    """Get metadata for the most recent notes from the Inbox/All Notes"""
+    # 1. Fetch from the main 'Inbox' stream
+    docs = client.get_all_documents(limit=limit + 10) # Fetch a few extra to be safe
     
-    # Grab IDs from first folder as proxy for 'recent' or 'active'
-    all_ids = []
-    for f in folders:
-        ids = f.get("document_ids", []) or [d["id"] for d in f.get("documents", [])]
-        all_ids.extend(ids)
+    if not docs:
+        return "No documents found."
         
-    # Fetch details for first 'limit' IDs
-    target_ids = all_ids[:limit]
-    if not target_ids: return "No documents found."
+    # 2. Sort by creation date (newest first)
+    # Granola dates are ISO8601 strings, so they sort alphabetically correctly
+    sorted_docs = sorted(docs, key=lambda x: x.get('created_at', ''), reverse=True)
     
-    docs = client.get_documents_batch(target_ids)
-    return [{"id": d["id"], "title": d["title"], "created": d["created_at"]} for d in docs]
+    # 3. Return the requested amount
+    recent_docs = sorted_docs[:limit]
+    
+    return [
+        {
+            "id": d["id"],
+            "title": d.get("title", "Untitled"),
+            "created": d.get("created_at"),
+            "workspace_id": d.get("workspace_id")
+        }
+        for d in recent_docs
+    ]
 
 @mcp.tool()
 def read_document(document_id: str):
     """Read the full content (notes) of a document"""
     docs = client.get_documents_batch([document_id])
-    if not docs:
-        return "Document not found."
+    if not docs: return "Document not found."
     
     doc = docs[0]
-    # Extract ProseMirror content
     try:
         content_root = doc["last_viewed_panel"]["content"]
         markdown_text = parse_prosemirror(content_root)

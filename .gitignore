@@ -1,5 +1,11 @@
-venv/
+# Python junk
 __pycache__/
-.env
-granola_tokens.json
 *.pyc
+venv/
+
+# Env & Config
+.env
+.DS_Store
+
+# Logs
+*.log
