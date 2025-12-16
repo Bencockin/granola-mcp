@@ -14,18 +14,19 @@ A Model Context Protocol (MCP) server for [Granola](https://granola.ai/). This b
 ## 🛠️ Setup
 
 ### Prerequisites
-1.  **macOS** (Required for the Granola Desktop App).
-2.  **Granola App** installed and logged in.
-3.  **Python 3** installed.
+1. **macOS** (Required for the Granola Desktop App).
+2. **Granola App** installed and logged in.
+3. **Python 3** installed.
 
 ### Step 1: Install
-1.  Clone this repository (or create a folder for your project):
+
+1. Clone this repository (or create a folder for your project):
     ```bash
     git clone [https://github.com/YOUR_USERNAME/granola-mcp.git](https://github.com/YOUR_USERNAME/granola-mcp.git)
     cd granola-mcp
     ```
 
-2.  Create a virtual environment and install dependencies:
+2. Create a virtual environment and install dependencies:
     ```bash
     python3 -m venv venv
     source venv/bin/activate
@@ -38,17 +39,17 @@ A Model Context Protocol (MCP) server for [Granola](https://granola.ai/). This b
 
 You need to tell Claude where your server is located.
 
-1.  Open your **Terminal** inside the `granola-mcp` folder and run this command to get your full path:
+1. Open your **Terminal** inside the `granola-mcp` folder and run this command to get your full path:
     ```bash
     pwd
     ```
     *(Copy the output. Example: `/Users/ben/Documents/granola-mcp`)*
 
-2.  Open the Claude Desktop config file:
+2. Open the Claude Desktop config file:
     * **Path:** `~/Library/Application Support/Claude/claude_desktop_config.json`
     * *Tip: You can open this easily by running `open ~/Library/Application\ Support/Claude/claude_desktop_config.json` in Terminal.*
 
-3.  Add the `granola` server to the `mcpServers` list. **Replace `[YOUR_PATH]`** with the path you copied in step 1.
+3. Add the `granola` server to the `mcpServers` list. **Replace `[YOUR_PATH]`** with the path you copied in step 1.
 
     ```json
     {
@@ -69,7 +70,7 @@ You need to tell Claude where your server is located.
     > "args": ["/Users/ben/granola-mcp/server.py"]
     > ```
 
-4.  **Restart Claude Desktop** completely (Quit and Reopen).
+4. **Restart Claude Desktop** completely (Quit and Reopen).
 
 ---
 
@@ -85,9 +86,8 @@ Look for the 🔌 icon in Claude to turn green. Then you can ask:
 
 **"Error: Connection Refused" or Auth Errors**
 This server piggybacks off the Granola Desktop app's session.
-1.  Open the **Granola App**.
-2.  Make sure you are logged in.
-3.  Try the prompt in Claude again (no need to restart the server).
 
-**"Command not found"**
-Ensure you put the **absolute path** (starting with `/Users/...`) in the config file, not a relative path like `./venv`.
+1. Open the **Granola App**.
+2. Make sure you are logged in.
+3. Try the prompt in Claude again (no need to restart the server).
+
